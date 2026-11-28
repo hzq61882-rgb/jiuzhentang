@@ -2,7 +2,7 @@
    久真堂 · Jiu Zhen Tang —— 交互脚本（只负责交互，不渲染文字）
    · 页面文字已直接写在 index.html 里（由 tools/build.js 根据 tools/content.js 生成），
      关闭 JavaScript 也能完整显示。改文案请看 README.md。
-   · 这里只做：手机菜单、吸顶导航与栏目高亮、滚动渐显、九针原文弹窗、复制联系方式、首屏飘雪。
+   · 这里只做：手机菜单、吸顶导航与栏目高亮、滚动渐显、九针原文弹窗、复制联系方式、课程视频互斥播放、首屏飘雪。
    ========================================================================== */
 (function () {
   const root = document.documentElement;
@@ -63,6 +63,13 @@
       const v = b.dataset.v; if (!v || /【/.test(v)) return;
       try { await navigator.clipboard.writeText(v); b.classList.add("ok"); setTimeout(() => b.classList.remove("ok"), 1200); } catch (_) {}
     }));
+
+    /* ---------- 课程视频：同一片段两处播放，只让一处出声 ---------- */
+    $$("#courses video.course-player").forEach(v => {
+      v.addEventListener("play", () => {
+        $$("#courses video.course-player").forEach(o => { if (o !== v) o.pause(); });
+      });
+    });
 
     /* ---------- 雪花（尊重“减少动态效果”设置） ---------- */
     const cv = $("#snow"), reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;

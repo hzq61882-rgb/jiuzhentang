@@ -80,12 +80,54 @@ const cases = `<div class="wrap">${head(C)}
     <div class="disclaimer reveal">${t(C.disclaimer)}</div></div>`;
 
 const K = CONTENT.courses;
-const courses = `<div class="wrap">${head(K)}
-    <div class="cards4 courses">${K.list.map((c, i) => `
-      <article class="kcard reveal" style="--d:${i * 80}ms"><div class="kthumb" aria-hidden="true"><span class="play"></span></div>
+const CLIP = "/media/courses/neijia-gongfa/01.mp4";
+const zhuang = (((K.groups || [])[0] || {}).items || [])[0];
+const zhuangCourse = zhuang && (zhuang.courses || [])[0];
+if (!zhuangCourse || zhuangCourse.t !== "庄功法" || zhuangCourse.t.codePointAt(0) !== 0x5e84) {
+  throw new Error("庄功法标题须为「庄功法」（庄 U+5E84，不是桩）");
+}
+if (zhuangCourse.lvl !== "根基 · 站桩") throw new Error("庄功法标签被改动");
+if (zhuangCourse.d !== "从幼年随父站桩而来的功课。立身中正，松静自然，是武与医共同的根。") throw new Error("庄功法导语被改动");
+if ((zhuangCourse.items || []).join("\n") !== "站桩要领\n身形校正\n日常练习") throw new Error("庄功法条目被改动");
+if (K.intro !== "黄药师在广仁堂授课：从桩功、呼吸入门，到太极技法与九针理论。课程以文化传习与系统学习为主，不替代面诊。") throw new Error("课程导语被改动");
+if ((K.list || []).map(c => c.t).join("|") !== "呼吸 · 调息|太极技法|九针理论") throw new Error("其余三门课程应留在课程栏目下，且不归入内家");
+if (!zhuang.videos || zhuang.videos.length !== 1 || zhuang.videos[0].src !== CLIP || zhuangCourse.video !== CLIP) {
+  throw new Error("视频列表第 1 条与庄功法播放内容都须指向 " + CLIP);
+}
+const isPlaceholder = s => s == null || String(s).trim() === "" || /^【[^】]*】$/.test(String(s).trim());
+const coursePlayer = src => `<video class="course-player" controls playsinline preload="metadata" src="${esc(src)}" aria-label="${esc(K.videoLabel || "课程视频")}"></video>`;
+const kcard = (c, i) => {
+  const media = c.video
+    ? `<div class="kplayer">${coursePlayer(c.video)}</div>`
+    : `<div class="kthumb" aria-hidden="true"><span class="play"></span></div>`;
+  const sched = isPlaceholder(c.sched) ? "" : `<p class="sched">${t(c.sched)}</p>`;
+  const price = isPlaceholder(c.price) ? "" : `<span class="price">${t(c.price)}</span>`;
+  return `
+      <article class="kcard${c.video ? " has-player" : ""} reveal"${c.id ? ` id="${esc(c.id)}"` : ""} style="--d:${i * 80}ms">${media}
         <span class="lvl">${t(c.lvl)}</span><h3>${t(c.t)}</h3><p>${t(c.d)}</p>
-        <ul>${c.items.map(x => `<li>${t(x)}</li>`).join("")}</ul><p class="sched">${t(c.sched || "")}</p>
-        <div class="kfoot"><span class="price">${t(c.price)}</span><a class="btn sm ghost" href="#contact">${t(K.cta)}</a></div></article>`).join("")}
+        <ul>${(c.items || []).map(x => `<li>${t(x)}</li>`).join("")}</ul>${sched}
+        <div class="kfoot">${price}<a class="btn sm ghost" href="#contact">${t(K.cta)}</a></div></article>`;
+};
+const courseTree = (K.groups || []).map(g => `
+    <section class="course-cat reveal" id="${esc(g.id)}" aria-labelledby="${esc(g.id)}-title">
+      <header class="course-cat-h"><span class="course-role">${t(K.roles.group)}</span><h3 id="${esc(g.id)}-title">${t(g.t)}</h3></header>
+      ${(g.items || []).map(sub => `
+      <div class="course-sub" id="${esc(sub.id)}">
+        <header class="course-sub-h"><span class="course-role">${t(K.roles.item)}</span><h4 id="${esc(sub.id)}-title">${t(sub.t)}</h4></header>
+        <div class="course-sub-body">
+          <ol class="course-vlist">
+            ${(sub.videos || []).map(v => `<li class="course-vitem"${v.id ? ` id="${esc(v.id)}"` : ""}>${coursePlayer(v.src)}</li>`).join("")}
+          </ol>
+          <div class="course-dirs">
+            ${(sub.courses || []).map((c, i) => `<div class="course-dir"><span class="course-role">${t(K.roles.dir)}</span>${kcard(c, i)}</div>`).join("")}
+          </div>
+        </div>
+      </div>`).join("")}
+    </section>`).join("");
+const courses = `<div class="wrap">${head(K)}
+    <div class="course-tree">${courseTree}
+    </div>
+    <div class="course-rest">${(K.list || []).map((c, i) => kcard(c, i)).join("")}
     </div></div>`;
 
 const T = CONTENT.contact;
