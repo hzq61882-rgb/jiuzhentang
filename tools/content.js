@@ -10,6 +10,8 @@
    ========================================================================== */
 /* 内家功法养生的课程视频。文件放在上线服务器的站点根路径，不要把视频文件提交进仓库。 */
 const NEIJIA_GONGFA_VIDEO = "/media/courses/neijia-gongfa/01.mp4";
+/* 《黄庭内景经》三十六章名诀官方诵读。同样只放上线路径，视频文件不要提交进仓库。 */
+const MINGJUE_VIDEO = "/media/mingjue/jiuzhentang-huangting-neijing-sanshiliu-zhang-mingjue.mp4";
 const CONTENT = {
   brand: { name: "久真堂", en: "Jiu Zhen Tang" },
 
@@ -192,6 +194,18 @@ const CONTENT = {
     ],
     qr: "微信扫码 · 添加久真堂 黄药师",
     copyHint: "点击信息可复制"
+  },
+
+  /* 黄庭内景经 · 三十六章名诀（独立页面 mingjue.html；页脚入口，与穴光同一行样式） */
+  mingjue: {
+    href: "mingjue.html",
+    title: "久真堂 · 黄庭内景经三十六章名诀",
+    kicker: "Recitation",
+    note: "官方诵读 · 3 分 32.74 秒 · 1920×1080",
+    link: "黄庭内景经 · 三十六章名诀",
+    tag: "官方诵读",
+    video: MINGJUE_VIDEO,
+    description: "久真堂官方诵读：《黄庭内景经》三十六章名诀。"
   },
 
   footer: {
