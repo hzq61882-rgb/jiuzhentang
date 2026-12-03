@@ -285,6 +285,15 @@ h3 small{font:italic 400 .62em var(--en);letter-spacing:.1em;color:var(--mute);m
 .xg-fallback a,.xg-note a{color:var(--gold2);border-bottom:1px solid var(--line)}
 .xg-note{text-align:center;font-size:12.5px;color:var(--mute);padding:12px 20px}
 
+/* 黄庭内景经 · 三十六章名诀 */
+.mj-main{padding:calc(var(--nav) + 56px) 0 88px;position:relative}
+.mj-main::before{content:"";position:absolute;top:var(--nav);left:50%;width:1px;height:48px;background:linear-gradient(var(--gold),transparent);opacity:.5}
+.mj-head{max-width:920px;margin-bottom:36px}
+.mj-head h1{font:600 clamp(26px,3.4vw,40px)/1.45 var(--serif);color:var(--gold2);letter-spacing:.08em;margin:8px 0 14px}
+.mj-stage{max-width:960px;margin:0 auto;background:#0e1115;border:1px solid var(--line);position:relative;overflow:hidden}
+.mj-stage::before{content:"";position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),transparent);z-index:1;pointer-events:none}
+.mj-stage .course-player{display:block;width:100%;height:auto}
+
 /* 响应式 */
 @media (max-width:1024px){
   .cards4,.course-rest{grid-template-columns:repeat(2,1fr)}
@@ -299,6 +308,8 @@ h3 small{font:italic 400 .62em var(--en);letter-spacing:.1em;color:var(--mute);m
     transform:translateY(-8px);opacity:0;pointer-events:none;transition:.25s}
   .nav.open{background:rgba(11,13,16,.97)}
   .nav.open .menu{transform:none;opacity:1;pointer-events:auto}
+  /* 名诀页标题紧贴导航，半透明菜单会透出金字。打开时用实底。 */
+  .mj-page .nav.open,.mj-page .nav.open .menu{background:#0b0d10}
   .menu a{padding:14px 28px;font-size:17px}
   .menu a::after{display:none}
   .cards3,.course-rest{grid-template-columns:1fr}
@@ -317,6 +328,8 @@ h3 small{font:italic 400 .62em var(--en);letter-spacing:.1em;color:var(--mute);m
   .xg-slogan{font-size:12.5px;overflow:hidden;text-overflow:ellipsis}
   .xg-open{padding:3px 8px;font-size:12px;letter-spacing:.04em}
   .xg-frame{min-height:85vh}
+  .mj-main{padding:calc(var(--nav) + 36px) 0 64px}
+  .mj-head h1{letter-spacing:.04em}
   .nav{padding:0 14px}
   .sec{padding:84px 0}
   .sec-head{margin-bottom:44px}

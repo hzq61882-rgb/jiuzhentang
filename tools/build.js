@@ -139,7 +139,12 @@ const contact = `<div class="wrap">${head(T)}
 
 const F = CONTENT.footer;
 const P = CONTENT.app;
-const footer = `<div class="wrap"><img src="assets/logo.svg" alt="" width="44" height="44"><p class="fline">${t(F.line)}</p><p class="flinks"><a href="xueguang.html">${t(P.name)}</a><span aria-hidden="true">·</span><span>${t(P.slogan)}</span></p><p class="fdis">${t(F.disclaimer)}</p><p class="fcopy">${t(F.copy)}</p></div>`;
+const M = CONTENT.mingjue;
+const MINGJUE_SRC = "/media/mingjue/jiuzhentang-huangting-neijing-sanshiliu-zhang-mingjue.mp4";
+if (!M || M.href !== "mingjue.html" || M.video !== MINGJUE_SRC || M.title !== "久真堂 · 黄庭内景经三十六章名诀") {
+  throw new Error("名诀页标题、地址或视频路径被改动");
+}
+const footer = `<div class="wrap"><img src="assets/logo.svg" alt="" width="44" height="44"><p class="fline">${t(F.line)}</p><p class="flinks"><a href="xueguang.html">${t(P.name)}</a><span aria-hidden="true">·</span><span>${t(P.slogan)}</span></p><p class="flinks"><a href="${esc(M.href)}">${t(M.link)}</a><span aria-hidden="true">·</span><span>${t(M.tag)}</span></p><p class="fdis">${t(F.disclaimer)}</p><p class="fcopy">${t(F.copy)}</p></div>`;
 // 导航：首页用 #锚点；其他页面（如 xueguang.html）用 index.html#锚点。以 .html 结尾的条目是独立页面。
 const navLinks = (home, current) => CONTENT.nav.map(([id, l]) => {
   const isPage = /\.html$/.test(id), href = isPage ? id : (home ? "#" : "index.html#") + id;
@@ -255,3 +260,44 @@ ${navBar(false, "xueguang.html")}
 `;
 fs.writeFileSync(path.join(ROOT, "xueguang.html"), xg);
 console.log("xueguang.html 已生成（" + Buffer.byteLength(xg) + " bytes）");
+
+/* ---------- 黄庭内景经 · 三十六章名诀：mingjue.html ---------- */
+const mingjuePlayer = `<video class="course-player" controls playsinline preload="metadata" width="1920" height="1080" src="${esc(M.video)}" aria-label="${esc(M.title)}"></video>`;
+const mj = `<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(M.title)}</title>
+<meta name="description" content="${esc(M.description)}">
+${HEADC}
+</head>
+<body class="mj-page">
+<!-- 本文件由 tools/build.js 根据 tools/content.js 生成。视频文件不进仓库，上线后由 video 的 src 播放。 -->
+${navBar(false)}
+
+<main id="top" class="mj-main">
+  <div class="wrap">
+    <header class="sec-head mj-head reveal">
+      <span class="kicker">${t(M.kicker)}</span>
+      <h1>${t(M.title)}</h1>
+      <i class="rule"></i>
+      <p class="intro">${t(M.note)}</p>
+    </header>
+    <div class="mj-stage reveal">
+      ${mingjuePlayer}
+    </div>
+  </div>
+</main>
+
+<footer class="footer" id="footer">${footer}</footer>
+<script src="js/main.js" defer></script>
+</body>
+</html>
+`;
+if (!mj.includes(`src="${M.video}"`) || !mj.includes("controls") || !mj.includes("playsinline") || !mj.includes('class="course-player"')) {
+  throw new Error("名诀页播放器未写上");
+}
+if (!html.includes(`href="${M.href}"`) || !xg.includes(`href="${M.href}"`)) throw new Error("页脚未链到名诀页");
+fs.writeFileSync(path.join(ROOT, "mingjue.html"), mj);
+console.log("mingjue.html 已生成（" + Buffer.byteLength(mj) + " bytes）");
